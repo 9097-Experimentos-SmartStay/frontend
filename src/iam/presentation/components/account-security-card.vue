@@ -28,6 +28,7 @@
                 input-id="current-password"
                 toggle-mask
                 :feedback="false"
+                :input-props="{ 'aria-expanded': undefined, 'aria-haspopup': undefined }"
                 autocomplete="current-password"
                 :invalid="!!errors.currentPassword"
             />
