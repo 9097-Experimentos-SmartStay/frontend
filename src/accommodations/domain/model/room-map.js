@@ -91,6 +91,16 @@ export class RoomMap {
     }
 
     /**
+     * The rooms shown when the staff filters the map by status (E-03).
+     * @param {string|null} status - One of {@link RoomStatus}, or null for every room.
+     * @returns {RoomMapEntry[]} In room-number order.
+     */
+    roomsWithStatus(status) {
+        if (!status) return [...this.rooms];
+        return this.rooms.filter((room) => room.status === status);
+    }
+
+    /**
      * @param {number} roomId
      * @returns {RoomMapEntry|null}
      */
