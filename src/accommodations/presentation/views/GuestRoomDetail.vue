@@ -22,8 +22,17 @@
     <div v-else class="grid">
       <div class="col-12 lg:col-8">
         <div class="surface-card shadow-2 border-round-xl overflow-hidden mb-4">
-          <div class="h-20rem bg-gray-200 w-full flex align-items-center justify-content-center">
-            <i class="pi pi-image text-6xl text-gray-400"></i>
+          <div class="relative h-20rem bg-gray-200 w-full flex align-items-center justify-content-center overflow-hidden">
+            <img
+                v-if="photo"
+                :src="photo"
+                :alt="$t('guestRooms.roomNumber', { number: roomStore.currentRoom.label })"
+                width="960"
+                height="640"
+                class="w-full h-full room-photo"
+            />
+            <i v-else class="pi pi-image text-6xl text-gray-400"></i>
+            <span v-if="photo" class="reference-badge">{{ $t('guestRooms.referencePhoto') }}</span>
           </div>
           <div class="p-5">
             <div class="flex justify-content-between align-items-start mb-3">
@@ -88,11 +97,12 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useRoomStore } from '../../application/room.store.js';
 import { formatMoney } from '@/shared/presentation/utils/formatters.js';
+import { roomTypePhoto } from '../utils/room-type-photo.js';
 
 const props = defineProps({
   roomId: {
@@ -103,6 +113,8 @@ const props = defineProps({
 
 const router = useRouter();
 const roomStore = useRoomStore();
+/** Reference photo of the room type (rooms have no photo of their own). */
+const photo = computed(() => roomTypePhoto(roomStore.currentRoom?.roomTypeName));
 const { locale } = useI18n();
 
 onMounted(() => roomStore.fetchRoomById(Number(props.roomId)));
@@ -117,3 +129,18 @@ const bookRoom = () => {
   router.push({ name: 'guest-create-booking', query: { hotelId: room?.hotelId, roomId: room?.id } });
 };
 </script>
+
+<style scoped>
+.room-photo { object-fit: cover; }
+/* Says the photo shows the room type, not this exact room. */
+.reference-badge {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  font-size: 0.75rem;
+}
+</style>
