@@ -31,20 +31,31 @@
     <pv-message v-if="errorMessage" severity="warn" class="mb-4">{{ errorMessage }}</pv-message>
 
     <template v-if="store.roomMap">
-      <!-- Legend with the count per status -->
-      <div class="flex flex-wrap gap-2 mb-3" role="list" :aria-label="t('roomMap.legend')">
-        <span v-for="(count, status) in store.roomMap.summary" :key="status" role="listitem" class="legend-chip" :class="roomStatusTileClass(status)">
+      <!-- Legend with the count per status; each chip filters the map by its status (E-03) -->
+      <div class="flex flex-wrap gap-2 mb-3" role="group" :aria-label="t('roomMap.filterLabel')">
+        <button type="button" class="legend-chip filter-chip all-chip" :class="{ active: !statusFilter }" :aria-pressed="!statusFilter" @click="statusFilter = null">
+          <i class="pi pi-th-large"></i> {{ t('roomMap.filterAll') }}: <strong>{{ store.roomMap.rooms.length }}</strong>
+        </button>
+        <button
+            v-for="(count, status) in store.roomMap.summary"
+            :key="status"
+            type="button"
+            class="legend-chip filter-chip"
+            :class="[roomStatusTileClass(status), { active: statusFilter === status }]"
+            :aria-pressed="statusFilter === status"
+            @click="toggleFilter(status)"
+        >
           <i :class="roomStatusIcon(status)"></i> {{ roomStatusLabel(t, status) }}: <strong>{{ count }}</strong>
-        </span>
-        <span v-if="store.roomMap.overdueCount" class="legend-chip overdue-chip" role="listitem">
+        </button>
+        <span v-if="store.roomMap.overdueCount" class="legend-chip overdue-chip">
           <i class="pi pi-exclamation-triangle"></i> {{ t('roomMap.overdueCount', { count: store.roomMap.overdueCount }, store.roomMap.overdueCount) }}
         </span>
       </div>
       <small class="block text-color-secondary mb-3">{{ t('roomMap.updatedAt', { time: formatDateTime(store.roomMap.generatedAt, locale) }) }}</small>
 
-      <div v-if="store.roomMap.rooms.length" class="room-grid">
+      <div v-if="visibleRooms.length" class="room-grid">
         <button
-            v-for="room in store.roomMap.rooms"
+            v-for="room in visibleRooms"
             :key="room.id"
             type="button"
             class="room-tile"
@@ -59,7 +70,9 @@
           <span v-if="room.maintenanceOverdue" class="overdue-badge">{{ t('roomMap.overdue') }}</span>
         </button>
       </div>
-      <div v-else class="surface-card p-5 border-round text-center text-color-secondary">{{ t('roomMap.empty') }}</div>
+      <div v-else class="surface-card p-5 border-round text-center text-color-secondary">
+        {{ statusFilter && store.roomMap.rooms.length ? t('roomMap.filterEmpty', { status: roomStatusLabel(t, statusFilter) }) : t('roomMap.empty') }}
+      </div>
     </template>
 
     <div v-else-if="store.loadingMap" class="flex justify-content-center p-8"><pv-progress-spinner /></div>
@@ -110,7 +123,15 @@ const errorMessage = ref('');
 const now = ref(new Date());
 let clock = null;
 
+// E-03: the status the staff filters by; null shows every room. It survives the periodic reload.
+const statusFilter = ref(null);
+const visibleRooms = computed(() => store.roomMap?.roomsWithStatus(statusFilter.value) ?? []);
+
 const selectedRoom = computed(() => store.roomMap?.find(selectedRoomId.value) ?? null);
+
+function toggleFilter(status) {
+  statusFilter.value = statusFilter.value === status ? null : status;
+}
 
 async function load() {
   errorMessage.value = '';
@@ -220,6 +241,27 @@ onBeforeUnmount(() => clearInterval(clock));
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
   font-size: 0.85rem;
+}
+.filter-chip {
+  border: 2px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  opacity: 0.75;
+}
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  opacity: 1;
+  outline: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+.filter-chip.active {
+  opacity: 1;
+  border-color: currentColor;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+.all-chip {
+  background: #e0e7ff;
+  color: #1e3a8a;
 }
 .overdue-chip {
   background: #fee2e2;
