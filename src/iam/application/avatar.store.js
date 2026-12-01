@@ -37,14 +37,14 @@ export const useAvatarStore = defineStore('avatar', () => {
         url.value = blob ? URL.createObjectURL(blob) : null;
     }
 
-    /** Reads the picture once per signed-in user. A user without one (404) simply has none. */
+    /** Reads the picture once per signed-in user. A user without one (204, or 404 from an older API) simply has none. */
     async function load() {
         const userId = iamStore.currentUserId;
         if (!userId || loadedFor === userId) return;
         loadedFor = userId;
         try {
             const { data } = await avatarApi.getMine();
-            if (iamStore.currentUserId === userId) show(data);
+            if (iamStore.currentUserId === userId) show(data?.size ? data : null);
         } catch (err) {
             if (err?.response?.status !== 404) reportError('Error fetching the profile picture', err);
             show(null);

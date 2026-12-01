@@ -10,6 +10,11 @@
         </div>
       </div>
 
+      <!-- Coming from a room: say which one is being booked (heuristic finding 3) -->
+      <pv-message v-if="chosenRoom" severity="info" icon="pi pi-home" class="mb-4">
+        {{ t('guestSearch.bookingRoom', { room: chosenRoom.label, hotel: hotelName(chosenRoom.hotelId) }) }}
+      </pv-message>
+
       <!-- Scenario 1 and 4: hotel + dates, validated before searching -->
       <pv-card class="shadow-2 border-round-xl mb-4">
         <template #content>
@@ -138,6 +143,7 @@ import { CreateBookingCommand } from '../../domain/commands/create-booking.comma
 import { StayPeriod } from '../../domain/model/stay-period.js';
 import StayPicker from '../components/StayPicker.vue';
 import { useHotelStore } from '@/accommodations/application/hotel.store.js';
+import { useRoomStore } from '@/accommodations/application/room.store.js';
 import { CalendarDate } from '@/shared/domain/calendar-date.js';
 import { formatDay, formatMoney } from '@/shared/presentation/utils/formatters.js';
 import { failureMessageKey } from '@/shared/presentation/utils/failure-message.js';
@@ -152,6 +158,7 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const bookingStore = useBookingStore();
 const hotelStore = useHotelStore();
+const roomStore = useRoomStore();
 
 const hotelId = ref(route.query.hotelId ? Number(route.query.hotelId) : null);
 const highlightedRoomId = route.query.roomId ? Number(route.query.roomId) : null;
@@ -166,6 +173,8 @@ const confirmation = reactive({ visible: false, room: null, unavailable: false, 
 const results = computed(() => [...bookingStore.availableRooms].sort((a, b) => (b.roomId === highlightedRoomId) - (a.roomId === highlightedRoomId)));
 
 const hotelName = (id) => hotelStore.hotels.find((hotel) => hotel.id === id)?.name ?? '';
+/** The room the guest chose on the room detail, once it is loaded. */
+const chosenRoom = computed(() => (highlightedRoomId && roomStore.currentRoom?.id === highlightedRoomId ? roomStore.currentRoom : null));
 const selectedHotel = computed(() => hotelStore.hotels.find((hotel) => hotel.id === hotelId.value) ?? null);
 /** The selected hotel has no payment methods yet: nothing can be booked there. */
 const hotelNotAccepting = computed(() => selectedHotel.value?.acceptsBookings === false);
@@ -220,7 +229,7 @@ async function searchAgain() {
 }
 
 onMounted(async () => {
-  await hotelStore.fetchAllHotels();
+  await Promise.all([hotelStore.fetchAllHotels(), highlightedRoomId ? roomStore.fetchRoomById(highlightedRoomId) : null]);
   if (hotelId.value && stay.value.isComplete && !stay.value.validate()) await search();
 });
 </script>

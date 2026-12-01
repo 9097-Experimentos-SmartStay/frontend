@@ -70,7 +70,7 @@
               <div class="bg-blue-50 border-circle w-4rem h-4rem flex align-items-center justify-content-center mx-auto mb-3">
                 <i class="pi pi-calendar-plus text-2xl text-blue-500"></i>
               </div>
-              <h3 class="text-900 font-medium m-0 mb-2">{{ $t('guestDashboard.noUpcoming') }}</h3>
+              <h2 class="text-xl text-900 font-medium m-0 mb-2">{{ $t('guestDashboard.noUpcoming') }}</h2>
               <p class="text-600 mb-4 max-w-20rem mx-auto">{{ $t('guestDashboard.exploreHotels') }}</p>
               <pv-button :label="$t('guestDashboard.searchRooms')" icon="pi pi-search" @click="goToRooms" />
             </div>

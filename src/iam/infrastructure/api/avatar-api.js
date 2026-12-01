@@ -8,7 +8,7 @@ const avatarPath = `${endpoints.users}/me/avatar`;
  * is read as a blob through the HTTP client instead of a plain `<img src>`.
  */
 export class AvatarApi extends BaseApi {
-    /** GET /users/me/avatar → 200 the image (blob) | 404 when the user has none. */
+    /** GET /users/me/avatar → 200 the image (blob) | 204 when the user has none (404 from an older API). */
     getMine() {
         return this.http.get(avatarPath, { responseType: 'blob' });
     }
