@@ -3,9 +3,9 @@
     <pv-toast position="bottom-right" />
 
     <div class="w-full max-w-5xl">
-      <div class="flex align-items-center gap-3 mb-6">
+      <div class="flex flex-wrap align-items-center gap-3 mb-4 md:mb-6">
         <pv-button icon="pi pi-arrow-left" :label="t('common.cancel')" class="p-button-outlined p-button-sm" @click="goBack" />
-        <h1 class="text-3xl font-bold text-color m-0">{{ t('staffHotels.editTitle') }}</h1>
+        <h1 class="text-2xl md:text-3xl font-bold text-color m-0">{{ t('staffHotels.editTitle') }}</h1>
         <pv-button
             v-if="allowed"
             :label="t('hotelPaymentSettings.title')"
