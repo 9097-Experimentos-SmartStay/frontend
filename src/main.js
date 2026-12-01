@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config';
 import SmartStayPreset from './shared/presentation/theme/smartstay-preset.js';
 import 'primeflex/primeflex.css';
 import 'primeicons/primeicons.css';
+import './shared/presentation/styles/primeflex-compat.css';
 import './shared/presentation/styles/accessibility.css';
 import router from "./router.js";
 import pinia from "./pinia.js";
