@@ -1,0 +1,33 @@
+/*
+ * PrimeFlex utilities the views use that PrimeVue 4 no longer backs.
+ *
+ * `p-fluid` (PrimeVue 3) made every field inside it take the full width; PrimeVue 4 uses a `fluid` prop instead, so
+ * forms showed short inputs with their labels beside them. These rules give `p-fluid` its meaning back.
+ */
+.p-fluid .field > label {
+    display: block;
+}
+
+.p-fluid .p-inputtext,
+.p-fluid .p-textarea,
+.p-fluid .p-select,
+.p-fluid .p-multiselect,
+.p-fluid .p-inputnumber,
+.p-fluid .p-password,
+.p-fluid .p-datepicker,
+.p-fluid .p-autocomplete,
+.p-fluid .p-inputmask,
+.p-fluid .p-inputgroup {
+    width: 100%;
+}
+
+.p-fluid .p-inputgroup .p-inputtext,
+.p-fluid .p-inputgroup .p-select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Photos fill their frame without being stretched (PrimeFlex has no object-fit utility). */
+.object-cover {
+    object-fit: cover;
+}

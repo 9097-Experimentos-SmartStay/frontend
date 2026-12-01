@@ -38,8 +38,8 @@
     </div>
 
     <div class="col-12 field">
-      <div class="flex justify-content-between align-items-center mb-2">
-        <label class="font-bold text-color block">{{ t('staffHotels.form.image') }} *</label>
+      <div class="flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <label class="font-bold text-color block m-0">{{ t('staffHotels.form.image') }} *</label>
         <pv-select-button v-model="imageMode" :options="imageModes" option-label="label" option-value="value" :allow-empty="false" class="p-button-sm" />
       </div>
 
@@ -54,7 +54,7 @@
       </div>
       <small v-if="errors.imageUrl" class="p-error block">{{ errors.imageUrl }}</small>
 
-      <div v-if="form.imageUrl" class="relative w-full h-15rem border-round overflow-hidden shadow-1 mt-2">
+      <div v-if="form.imageUrl" class="relative w-full h-15rem md:h-20rem border-round overflow-hidden shadow-1 mt-2">
         <img :src="form.imageUrl" class="w-full h-full object-cover" :alt="t('staffHotels.form.preview')" />
         <pv-button icon="pi pi-times" class="p-button-rounded p-button-danger absolute top-0 right-0 m-2" :aria-label="t('staffHotels.form.removeImage')" @click="form.imageUrl = ''" />
       </div>
