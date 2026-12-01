@@ -1,0 +1,7 @@
+/*
+ * Brand orange as text: the 500 shade on white is 2.8:1, below WCAG AA (4.5:1). Text uses the 700 shade (5.2:1);
+ * filled buttons and icons keep the brand 500. Loaded after PrimeFlex, whose utilities are !important too.
+ */
+.text-primary {
+    color: var(--p-primary-700) !important;
+}

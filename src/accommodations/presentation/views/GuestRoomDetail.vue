@@ -11,7 +11,7 @@
 
     <div v-else-if="!roomStore.currentRoom" class="surface-card p-6 border-round-xl text-center shadow-1">
       <i class="pi pi-exclamation-circle text-5xl text-gray-300 mb-3"></i>
-      <h3>{{ $t('roomDetail.roomNotFound') }}</h3>
+      <h2 class="text-xl">{{ $t('roomDetail.roomNotFound') }}</h2>
       <pv-button
           :label="$t('roomDetail.backToList')"
           class="p-button-outlined mt-3"
@@ -41,12 +41,12 @@
 
             <div class="border-top-1 border-200 my-4"></div>
 
-            <h3 class="text-xl font-bold text-900 mb-3">{{ $t('roomDetail.description') }}</h3>
+            <h2 class="text-xl font-bold text-900 mb-3">{{ $t('roomDetail.description') }}</h2>
             <p class="text-700 line-height-3 mb-5">
               {{ roomStore.currentRoom.description || $t('roomDetail.defaultDescription') }}
             </p>
 
-            <h3 class="text-xl font-bold text-900 mb-3">{{ $t('roomDetail.amenities') }}</h3>
+            <h2 class="text-xl font-bold text-900 mb-3">{{ $t('roomDetail.amenities') }}</h2>
             <div class="flex flex-wrap gap-3">
               <div v-if="!roomStore.currentRoom.amenities?.length" class="text-600 font-italic">
                 {{ $t('roomDetail.noAmenities') }}
@@ -66,7 +66,7 @@
 
       <div class="col-12 lg:col-4">
         <div class="surface-card shadow-2 border-round-xl p-4 sticky" style="top: 6rem;">
-          <h3 class="text-xl font-bold text-900 mb-4">{{ $t('roomDetail.bookYourStay') }}</h3>
+          <h2 class="text-xl font-bold text-900 mb-4">{{ $t('roomDetail.bookYourStay') }}</h2>
 
           <div class="bg-blue-50 border-round p-3 mb-4 flex align-items-center gap-3">
             <i class="pi pi-info-circle text-blue-500 text-xl"></i>

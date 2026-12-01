@@ -367,7 +367,9 @@
     "rating": "Calificación",
     "viewDetails": "Ver detalles",
     "amenities": "Comodidades",
-    "location": "Ubicación"
+    "location": "Ubicación",
+    "searchLabel": "Buscar hotel",
+    "viewRooms": "Ver habitaciones de {name}"
   },
   "roomDetail": {
     "title": "Habitaciones",
@@ -396,7 +398,11 @@
     "room": "Habitación",
     "noDescription": "Sin descripción disponible.",
     "viewDetails": "Ver detalles",
-    "roomNumber": "Habitación {number}"
+    "roomNumber": "Habitación {number}",
+    "filterByHotel": "Hotel",
+    "allHotels": "Todos los hoteles",
+    "filterByTypeLabel": "Tipo de habitación",
+    "allTypes": "Todos los tipos"
   },
   "guestBookings": {
     "title": "Mis reservas",
@@ -1101,7 +1107,8 @@
     "searchAgain": "Buscar de nuevo",
     "confirm": "Confirmar reserva",
     "hotelNotAccepting": "Este hotel aún no acepta reservas en línea: todavía no configuró sus métodos de pago. Elige otro hotel o inténtalo más tarde.",
-    "hotelNotAcceptingBadge": "Aún no acepta reservas"
+    "hotelNotAcceptingBadge": "Aún no acepta reservas",
+    "bookingRoom": "Reservando la habitación {room} de {hotel}. Elige las fechas para ver si está libre."
   },
   "paymentStatus": {
     "Completed": "Pagado",

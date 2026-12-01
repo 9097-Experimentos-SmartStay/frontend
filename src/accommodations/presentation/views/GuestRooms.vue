@@ -3,25 +3,41 @@
     <pv-toast position="bottom-right" />
 
 
-    <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-5 gap-3">
+    <!-- Stretched on mobile so the title lines up with the filters and the cards -->
+    <div class="flex flex-column md:flex-row justify-content-between align-items-stretch md:align-items-end mb-5 gap-3">
       <div>
         <h1 class="text-3xl font-bold text-900 m-0">{{ $t('guestRooms.title') }}</h1>
-        <p class="text-600 mt-2">{{ $t('guestRooms.subtitle') }}</p>
+        <p class="text-600 mt-2 mb-0">{{ $t('guestRooms.subtitle') }}</p>
       </div>
 
-      <div class="w-full md:w-auto flex gap-3">
-        <span class="p-float-label w-full md:w-20rem">
+      <!-- Labels above the fields and "All" as the visible starting value (heuristic findings 2 and 5) -->
+      <div class="w-full md:w-auto flex flex-column sm:flex-row gap-3">
+        <div class="flex flex-column gap-2 w-full sm:w-15rem">
+          <label for="roomHotel" class="font-medium text-900">{{ $t('guestRooms.filterByHotel') }}</label>
           <pv-select
-              id="roomType"
-              v-model="selectedRoomType"
-              :options="roomStore.roomTypes"
+              v-model="selectedHotel"
+              input-id="roomHotel"
+              :options="hotelStore.hotels"
               optionLabel="name"
               optionValue="id"
+              :placeholder="$t('guestRooms.allHotels')"
               showClear
               class="w-full"
           />
-          <label for="roomType">{{ $t('guestRooms.filterByType') }}</label>
-        </span>
+        </div>
+        <div class="flex flex-column gap-2 w-full sm:w-15rem">
+          <label for="roomType" class="font-medium text-900">{{ $t('guestRooms.filterByTypeLabel') }}</label>
+          <pv-select
+              v-model="selectedRoomType"
+              input-id="roomType"
+              :options="roomStore.roomTypes"
+              optionLabel="name"
+              optionValue="id"
+              :placeholder="$t('guestRooms.allTypes')"
+              showClear
+              class="w-full"
+          />
+        </div>
       </div>
     </div>
 
@@ -50,7 +66,7 @@
       <pv-button
           :label="$t('guestRooms.viewAll')"
           class="p-button-outlined mt-3"
-          @click="selectedRoomType = null"
+          @click="clearFilters"
       />
     </div>
 
@@ -58,8 +74,18 @@
       <div v-for="room in filteredRooms" :key="room.id" class="col-12 md:col-6 lg:col-4">
         <div class="surface-card shadow-2 border-round-xl h-full flex flex-column overflow-hidden hover:shadow-4 transition-duration-300 cursor-pointer group" @click="viewRoomDetails(room.id)">
 
+          <!-- Rooms have no photos of their own: the hotel's photo shows where the room is (heuristic finding 7) -->
           <div class="relative h-15rem w-full bg-gray-100 flex align-items-center justify-content-center overflow-hidden">
-            <i class="pi pi-image text-5xl text-gray-300"></i>
+            <img
+                v-if="hotelOf(room)?.photoUrl"
+                :src="hotelOf(room).photoUrl"
+                :alt="hotelOf(room).name"
+                width="600"
+                height="400"
+                loading="lazy"
+                class="w-full h-full room-photo"
+            />
+            <i v-else class="pi pi-image text-5xl text-gray-300"></i>
             <div class="absolute top-0 left-0 m-3">
               <pv-tag :value="room.roomTypeName || $t('guestRooms.standard')" severity="info" rounded></pv-tag>
             </div>
@@ -71,6 +97,12 @@
                 <h2 class="text-xl font-bold text-900 m-0 group-hover:text-primary transition-colors transition-duration-200">
                   {{ $t('guestRooms.roomNumber', { number: room.label }) }}
                 </h2>
+              </div>
+
+              <!-- Which hotel the room belongs to (heuristic finding 2) -->
+              <div v-if="hotelOf(room)" class="text-600 flex align-items-center gap-2 mb-3 text-sm">
+                <i class="pi pi-building" aria-hidden="true"></i>
+                <span>{{ hotelOf(room).name }}<template v-if="hotelOf(room).city"> · {{ hotelOf(room).city }}</template></span>
               </div>
 
               <p class="text-600 line-height-3 text-sm mb-4 h-3rem overflow-hidden text-overflow-ellipsis">
@@ -108,31 +140,42 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useRoomStore } from '../../application/room.store.js';
+import { useHotelStore } from '../../application/hotel.store.js';
 import { formatMoney } from '@/shared/presentation/utils/formatters.js';
 
 const router = useRouter();
+const route = useRoute();
 const roomStore = useRoomStore();
+const hotelStore = useHotelStore();
 const { locale } = useI18n();
 const selectedRoomType = ref(null);
+// `?hotelId=` comes from a hotel card on the hotels page.
+const selectedHotel = ref(route.query.hotelId ? Number(route.query.hotelId) : null);
 
 const fetchData = async () => {
   await Promise.all([
     roomStore.fetchAllRooms(),
-    roomStore.fetchAllRoomTypes()
+    roomStore.fetchAllRoomTypes(),
+    hotelStore.fetchAllHotels()
   ]);
 };
 
+/** The hotel of a room, or null while the hotels load. */
+const hotelOf = (room) => hotelStore.hotels.find((hotel) => hotel.id === room.hotelId) ?? null;
+
+function clearFilters() {
+  selectedRoomType.value = null;
+  selectedHotel.value = null;
+}
+
 onMounted(fetchData);
 
-const filteredRooms = computed(() => {
-  if (!selectedRoomType.value) {
-    return roomStore.rooms;
-  }
-  return roomStore.rooms.filter(room => String(room.roomTypeId) === String(selectedRoomType.value));
-});
+const filteredRooms = computed(() => roomStore.rooms
+    .filter((room) => !selectedHotel.value || room.hotelId === selectedHotel.value)
+    .filter((room) => !selectedRoomType.value || String(room.roomTypeId) === String(selectedRoomType.value)));
 
 const viewRoomDetails = (roomId) => {
   router.push({ name: 'guest-room-detail', params: { roomId } });
@@ -140,6 +183,7 @@ const viewRoomDetails = (roomId) => {
 </script>
 
 <style scoped>
+.room-photo { object-fit: cover; }
 .transition-duration-300 { transition-duration: 300ms; }
 .hover\:shadow-4:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
 </style>

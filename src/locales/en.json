@@ -367,7 +367,9 @@
     "rating": "Rating",
     "viewDetails": "View details",
     "amenities": "Amenities",
-    "location": "Location"
+    "location": "Location",
+    "searchLabel": "Search hotels",
+    "viewRooms": "See rooms at {name}"
   },
   "roomDetail": {
     "title": "Rooms",
@@ -396,7 +398,11 @@
     "room": "Room",
     "noDescription": "No description available.",
     "viewDetails": "View Details",
-    "roomNumber": "Room {number}"
+    "roomNumber": "Room {number}",
+    "filterByHotel": "Hotel",
+    "allHotels": "All hotels",
+    "filterByTypeLabel": "Room type",
+    "allTypes": "All types"
   },
   "guestBookings": {
     "title": "My Bookings",
@@ -1101,7 +1107,8 @@
     "searchAgain": "Search again",
     "confirm": "Confirm booking",
     "hotelNotAccepting": "This hotel does not accept online bookings yet: it has not set up its payment methods. Choose another hotel or try again later.",
-    "hotelNotAcceptingBadge": "Not accepting bookings yet"
+    "hotelNotAcceptingBadge": "Not accepting bookings yet",
+    "bookingRoom": "Booking room {room} at {hotel}. Choose the dates to check that it is free."
   },
   "paymentStatus": {
     "Completed": "Paid",

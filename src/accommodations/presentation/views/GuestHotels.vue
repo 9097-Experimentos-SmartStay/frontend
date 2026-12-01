@@ -2,19 +2,25 @@
   <div class="p-4 md:p-6 w-full max-w-7xl mx-auto">
 
 
-    <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-5 gap-3">
+    <!-- Stretched on mobile so the title lines up with the search and the cards (heuristic finding 8) -->
+    <div class="flex flex-column md:flex-row justify-content-between align-items-stretch md:align-items-end mb-5 gap-3">
       <div>
         <h1 class="text-3xl font-bold text-900 m-0">{{ $t('hotels.title') }}</h1>
-        <p class="text-600 mt-2">{{ $t('hotels.subtitle') }}</p>
+        <p class="text-600 mt-2 mb-0">{{ $t('hotels.subtitle') }}</p>
       </div>
-      <span class="p-input-icon-left w-full md:w-auto">
-        <i class="pi pi-search" />
-        <pv-input-text
-            v-model="searchQuery"
-            :placeholder="$t('hotels.searchPlaceholder')"
-            class="w-full"
-        />
-      </span>
+      <!-- Visible label and the icon inside the field (heuristic finding 6) -->
+      <div class="flex flex-column gap-2 w-full md:w-20rem">
+        <label for="hotel-search" class="font-medium text-900">{{ $t('hotels.searchLabel') }}</label>
+        <pv-icon-field>
+          <pv-input-icon class="pi pi-search" />
+          <pv-input-text
+              id="hotel-search"
+              v-model="searchQuery"
+              :placeholder="$t('hotels.searchPlaceholder')"
+              class="w-full"
+          />
+        </pv-icon-field>
+      </div>
     </div>
 
     <div v-if="hotelStore.loading" class="flex justify-content-center p-6">
@@ -37,9 +43,11 @@
 
           <div class="relative h-15rem w-full bg-gray-100">
             <img
-                :src="hotel.photoUrl || 'https://placehold.co/600x400/e2e8f0/1e293b?text=SmartStay'"
+                :src="hotel.photoUrl || '/hotel-placeholder.svg'"
                 :alt="hotel.name"
-                class="w-full h-full object-cover"
+                width="600"
+                height="400"
+                class="w-full h-full hotel-photo"
             />
             <div v-if="hotel.rating != null" class="absolute top-0 right-0 m-3">
               <pv-tag :value="hotel.rating + ' ★'" severity="warning" rounded></pv-tag>
@@ -76,7 +84,12 @@
                 <span class="text-xs text-500 block">{{ $t('hotels.pricePerNight') }}</span>
                 <span class="text-xl font-bold text-900">{{ formatMoney(hotel.basePrice, locale) }}</span>
               </div>
-              <pv-button icon="pi pi-arrow-right" class="p-button-rounded p-button-outlined" />
+              <pv-button
+                  icon="pi pi-arrow-right"
+                  class="p-button-rounded p-button-outlined"
+                  :aria-label="$t('hotels.viewRooms', { name: hotel.name })"
+                  @click.stop="viewHotelDetails(hotel.id)"
+              />
             </div>
           </div>
         </div>
@@ -87,11 +100,13 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 // Import the store created previously
 import { useHotelStore } from '../../application/hotel.store.js';
 import { formatMoney } from '@/shared/presentation/utils/formatters.js';
 
+const router = useRouter();
 const hotelStore = useHotelStore();
 const searchQuery = ref('');
 const { locale } = useI18n();
@@ -116,12 +131,11 @@ const filteredHotels = computed(() => {
 
 // --- Actions ---
 /**
- * Views the details of a specific hotel.
+ * Opens the rooms of the hotel (the room list filtered by it).
  * @param {number} hotelId - The ID of the hotel to view.
  */
 function viewHotelDetails(hotelId) {
-  // Hotel detail is not implemented yet (future: rooms of this hotel).
-  // router.push({ name: 'hotel-rooms', params: { hotelId } });
+  router.push({ name: 'guest-rooms', query: { hotelId } });
 }
 
 /**
@@ -135,3 +149,10 @@ function truncateText(text, length) {
   return text.length > length ? text.substring(0, length) + '...' : text;
 }
 </script>
+
+<style scoped>
+/* Fill the frame without distorting the photo (PrimeFlex has no object-fit utility). */
+.hotel-photo {
+  object-fit: cover;
+}
+</style>
