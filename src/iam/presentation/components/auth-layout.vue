@@ -221,7 +221,8 @@ const { t } = useI18n();
   margin-top: 1.25rem;
 }
 .auth-links a {
-  color: var(--p-primary-600);
+  /* Orange 700: 5.2:1 contrast on white (WCAG AA). */
+  color: var(--p-primary-700);
   font-weight: 500;
 }
 </style>
