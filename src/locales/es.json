@@ -402,7 +402,8 @@
     "filterByHotel": "Hotel",
     "allHotels": "Todos los hoteles",
     "filterByTypeLabel": "Tipo de habitación",
-    "allTypes": "Todos los tipos"
+    "allTypes": "Todos los tipos",
+    "referencePhoto": "Foto referencial"
   },
   "guestBookings": {
     "title": "Mis reservas",
