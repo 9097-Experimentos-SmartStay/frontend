@@ -61,7 +61,7 @@
 
       <div v-else class="text-center p-8 surface-card border-round-xl shadow-1">
         <i class="pi pi-calendar-times text-500 text-5xl mb-3"></i>
-        <h3 class="text-color font-bold m-0 mb-2">{{ t('guestBookings.noActiveBookings') }}</h3>
+        <h2 class="text-xl text-color font-bold m-0 mb-2">{{ t('guestBookings.noActiveBookings') }}</h2>
         <p class="text-color-secondary mb-4">{{ t('guestBookings.planningEscape') }}</p>
         <pv-button :label="t('guestBookings.newBooking')" icon="pi pi-search" @click="router.push({ name: 'guest-create-booking' })" />
       </div>

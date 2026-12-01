@@ -68,6 +68,25 @@ const SmartStayPreset = definePreset(Aura, {
             root: {
                 label: { fontWeight: '600' },
             },
+            // Orange text on white needs the 700 shade for 4.5:1 (WCAG AA); filled buttons keep the 500 background.
+            colorScheme: {
+                light: {
+                    outlined: { primary: { color: '{primary.700}', borderColor: '{primary.300}' } },
+                    text: { primary: { color: '{primary.700}' } },
+                    link: { color: '{primary.700}', hoverColor: '{primary.800}', activeColor: '{primary.800}' },
+                },
+            },
+        },
+        message: {
+            // Darker text on the pale message backgrounds to reach 4.5:1 (WCAG AA).
+            colorScheme: {
+                light: {
+                    info: { color: '{blue.700}', outlined: { color: '{blue.700}' }, simple: { color: '{blue.700}' } },
+                    success: { color: '{green.800}', outlined: { color: '{green.800}' }, simple: { color: '{green.800}' } },
+                    warn: { color: '{yellow.800}', outlined: { color: '{yellow.800}' }, simple: { color: '{yellow.800}' } },
+                    error: { color: '{red.700}', outlined: { color: '{red.700}' }, simple: { color: '{red.700}' } },
+                },
+            },
         },
         card: {
             root: {
